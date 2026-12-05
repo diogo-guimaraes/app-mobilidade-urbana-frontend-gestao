@@ -156,6 +156,11 @@ const routes = [
         component: () => import('src/pages/PaginaDinamica.vue'),
       },
       {
+        path: 'cartoes-chamada',
+        meta: { permissao: 'configuracoes.gerenciar' },
+        component: () => import('src/pages/PaginaCartoesChamada.vue'),
+      },
+      {
         path: 'despacho',
         meta: { permissao: 'configuracoes.gerenciar' },
         component: () => import('src/pages/PaginaDespacho.vue'),
