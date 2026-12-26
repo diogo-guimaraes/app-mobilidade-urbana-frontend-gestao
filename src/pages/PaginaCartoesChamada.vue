@@ -42,8 +42,8 @@
                 <div class="text-caption q-mb-sm">R$3,62/km</div>
                 <div class="text-caption">● 3 min · Rua Santa Luzia</div>
                 <div class="text-caption q-mb-sm">▼ 8 min · Porto Velho Shopping</div>
-                <div v-if="modelo.valor === 'negocia'" class="previa-botao">
-                  Aceitar por R$15,21
+                <div class="previa-botao">
+                  {{ modelo.valor === 'negocia' ? 'Aceitar por R$15,21' : 'Aceitar' }}
                 </div>
                 <div v-if="modelo.valor === 'negocia'" class="row q-col-gutter-xs q-mt-xs">
                   <div v-for="v in ['R$16,50', 'R$18,00', 'R$19,50']" :key="v" class="col-4">
@@ -89,12 +89,14 @@
             <q-btn-toggle
               v-else
               :model-value="produto.cartao_chamada"
-              :options="opcoes"
+              :options="opcoesDe(produto)"
               :disable="salvando !== null"
               :aria-label="`Cartão de chamada de ${produto.nome}`"
               no-caps
               unelevated
               toggle-color="primary"
+              toggle-text-color="white"
+              class="seletor-cartao"
               color="grey-3"
               text-color="grey-9"
               @update:model-value="(valor) => salvar(produto, valor)"
@@ -126,7 +128,8 @@ const modelos = [
   {
     valor: 'simples',
     nome: 'Cartão 2 · Coluna única',
-    descricao: 'Corridas não negociadas. Visual do Negocia, sem botões: o toque no cartão aceita.',
+    descricao:
+      'Corridas não negociadas. Visual do Negocia, só com o botão Aceitar (sem contraproposta). O toque no cartão também aceita.',
   },
   {
     valor: 'negocia',
@@ -135,10 +138,13 @@ const modelos = [
   },
 ]
 
-const opcoes = [
-  { label: 'Cartão 1', value: 'classico' },
-  { label: 'Cartão 2', value: 'simples' },
-]
+// o cartão marcado leva um visto, para não depender só da cor
+function opcoesDe(produto) {
+  return [
+    { label: 'Cartão 1', value: 'classico' },
+    { label: 'Cartão 2', value: 'simples' },
+  ].map((o) => ({ ...o, icon: produto.cartao_chamada === o.value ? 'check_circle' : undefined }))
+}
 
 async function carregar() {
   carregando.value = true
@@ -205,5 +211,11 @@ onMounted(carregar)
   text-align: center;
   padding: 5px 0;
   font-size: 11px;
+}
+.seletor-cartao :deep(.q-btn) {
+  border: 1px solid #bdbdbd;
+}
+.seletor-cartao :deep(.q-btn.bg-primary) {
+  font-weight: 700;
 }
 </style>
