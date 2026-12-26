@@ -42,7 +42,9 @@
                 <div class="text-caption q-mb-sm">R$3,62/km</div>
                 <div class="text-caption">● 3 min · Rua Santa Luzia</div>
                 <div class="text-caption q-mb-sm">▼ 8 min · Porto Velho Shopping</div>
-                <div class="previa-botao">Aceitar por R$15,21</div>
+                <div v-if="modelo.valor === 'negocia'" class="previa-botao">
+                  Aceitar por R$15,21
+                </div>
                 <div v-if="modelo.valor === 'negocia'" class="row q-col-gutter-xs q-mt-xs">
                   <div v-for="v in ['R$16,50', 'R$18,00', 'R$19,50']" :key="v" class="col-4">
                     <div class="previa-sugestao">{{ v }}</div>
@@ -124,7 +126,7 @@ const modelos = [
   {
     valor: 'simples',
     nome: 'Cartão 2 · Coluna única',
-    descricao: 'Corridas não negociadas. Visual do Negocia, sem valores de contraproposta.',
+    descricao: 'Corridas não negociadas. Visual do Negocia, sem botões: o toque no cartão aceita.',
   },
   {
     valor: 'negocia',
