@@ -30,6 +30,11 @@ const routes = [
         meta: { permissao: 'financeiro.consultar' },
       },
       {
+        path: 'pagamentos-por-fora',
+        component: () => import('src/pages/financeiro/PaginaPagamentosPorFora.vue'),
+        meta: { permissao: 'financeiro.consultar' },
+      },
+      {
         path: 'central-ajuda',
         component: () => import('src/pages/ajuda/PaginaCentralAjuda.vue'),
         meta: { permissao: 'ajuda.gerenciar' },

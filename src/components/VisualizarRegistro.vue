@@ -61,6 +61,10 @@
           </div>
         </div>
         <div v-else class="text-grey-7">Nenhuma informação disponível.</div>
+        <PagamentosPorForaDoPassageiro
+          v-if="tipo === 'passageiro' && dados?.id && pode('financeiro.consultar')"
+          :passageiro-id="dados.id"
+        />
       </q-card-section>
       <q-separator />
       <q-card-actions align="right" class="q-pa-md">
@@ -78,6 +82,7 @@ import { useQuasar } from 'quasar'
 import { api } from 'boot/axios'
 import { camposDetalhes, configuracoesDetalhes, lerCampo } from 'src/utils/detalhesRegistro'
 import FotoPerfil from 'src/components/usuarios/FotoPerfil.vue'
+import PagamentosPorForaDoPassageiro from 'src/components/usuarios/PagamentosPorForaDoPassageiro.vue'
 
 const props = defineProps({
   modelValue: Boolean,

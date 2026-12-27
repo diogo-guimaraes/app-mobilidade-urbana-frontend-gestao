@@ -88,6 +88,7 @@
         <q-tab v-if="global" name="transferencias" label="Histórico de transferências" no-caps />
         <q-tab name="cliente" label="Dados do cliente" no-caps />
         <q-tab name="corrida" label="Histórico da corrida" no-caps />
+        <q-tab name="audio" label="Áudio da corrida" no-caps />
       </q-tabs>
       <q-separator />
       <div
@@ -137,6 +138,13 @@
       </div>
       <HistoricoChatCorrida
         v-if="aba === 'corrida'"
+        :key="ticket.id"
+        :ticket-id="ticket.id"
+        :corrida-id="ticket.corrida?.id || null"
+        @acesso-perdido="$emit('acesso-perdido')"
+      />
+      <AudioCorrida
+        v-if="aba === 'audio'"
         :key="ticket.id"
         :ticket-id="ticket.id"
         :corrida-id="ticket.corrida?.id || null"
@@ -294,6 +302,7 @@ import TransferirTicket from 'src/components/ajuda/TransferirTicket.vue'
 import HistoricoTransferencias from 'src/components/ajuda/HistoricoTransferencias.vue'
 import ImagemMensagem from 'src/components/ajuda/ImagemMensagem.vue'
 import HistoricoChatCorrida from 'src/components/ajuda/HistoricoChatCorrida.vue'
+import AudioCorrida from 'src/components/ajuda/AudioCorrida.vue'
 
 const props = defineProps({ ticketId: { type: Number, default: null } })
 const emit = defineEmits([

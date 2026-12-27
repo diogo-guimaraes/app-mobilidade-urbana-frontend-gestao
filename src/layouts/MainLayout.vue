@@ -302,6 +302,12 @@ export default {
             permissao: 'financeiro.consultar',
           },
           {
+            icon: 'request_quote',
+            text: 'Pagamentos por fora',
+            to: '/pagamentos-por-fora',
+            permissao: 'financeiro.consultar',
+          },
+          {
             icon: 'groups_2',
             text: 'Passageiros',
             to: '/passageiros',
