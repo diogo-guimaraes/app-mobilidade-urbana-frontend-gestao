@@ -212,6 +212,7 @@
             color="negative"
             icon="stop"
             label="Parar e cancelar pedidos"
+            :loading="parando"
             :disable="!simulacao.rodando && !simulacao.situacao"
             @click="pararSimulacao"
           />
@@ -1352,7 +1353,12 @@ function filtrarMotoristas(texto, atualizar) {
 
 const mensagemDoErro = (e) => e.response?.data?.message ?? 'Não foi possível falar com o servidor.'
 
+// cada início de simulação abre uma "geração": rodada que ainda estava a caminho
+// quando o usuário parou (ou reiniciou) é de uma geração antiga e é descartada
+let geracaoDaSimulacao = 0
+
 async function rodadaDaSimulacao() {
+  const geracao = geracaoDaSimulacao
   try {
     const { data } = await api.post('/dinamica/simulacao/rodada', {
       quantidade: simulacao.quantidade,
@@ -1360,15 +1366,21 @@ async function rodadaDaSimulacao() {
       vida_pedido_min: simulacao.vidaPedido,
       motorista_foco_id: simulacao.foco?.id ?? null,
     })
+    if (geracao !== geracaoDaSimulacao) return
+    if (data.parada) {
+      // o servidor já recebeu o "parar" (desta aba ou de outra)
+      simulacao.rodando = false
+    }
     simulacao.rodadas += 1
     simulacao.criadas += data.criadas
     simulacao.situacao = data.situacao
     simulacao.erro = ''
   } catch (e) {
+    if (geracao !== geracaoDaSimulacao) return
     simulacao.erro = mensagemDoErro(e)
   }
   // a próxima só depois que esta termina: rodada lenta não empilha
-  if (simulacao.rodando) {
+  if (simulacao.rodando && geracao === geracaoDaSimulacao) {
     temporizadorDaSimulacao = setTimeout(rodadaDaSimulacao, simulacao.intervalo * 1000)
   }
 }
@@ -1383,6 +1395,8 @@ async function iniciarSimulacao() {
       cenario: simulacao.cenario ?? null,
       nivel_demanda: simulacao.nivelDemanda ?? null,
     })
+    geracaoDaSimulacao += 1
+    clearTimeout(temporizadorDaSimulacao)
     simulacao.rodando = true
     simulacao.rodadas = 0
     simulacao.criadas = 0
@@ -1459,14 +1473,23 @@ async function desativarDinamicoPesado() {
   }
 }
 
+const parando = ref(false)
+
 async function pararSimulacao() {
+  if (parando.value) return
+  parando.value = true
   simulacao.rodando = false
+  // rodada em andamento deixa de valer: o que ela devolver é descartado
+  geracaoDaSimulacao += 1
   // o servidor remove o dinâmico pesado junto com a simulação
   dinamicoPesadoLigado.value = false
   clearTimeout(temporizadorDaSimulacao)
   try {
     const { data } = await api.post('/dinamica/simulacao/parar')
-    $q.notify({ type: 'positive', message: `${data.cancelados} pedidos da simulação cancelados.` })
+    $q.notify({
+      type: 'positive',
+      message: `${data.cancelados} pedidos cancelados e a lista de solicitações limpa.`,
+    })
     const { data: situacao } = await api.get('/dinamica/simulacao/situacao', {
       params: { motorista_foco_id: simulacao.foco?.id ?? undefined },
     })
@@ -1474,6 +1497,8 @@ async function pararSimulacao() {
     await carregar()
   } catch (e) {
     simulacao.erro = mensagemDoErro(e)
+  } finally {
+    parando.value = false
   }
 }
 
